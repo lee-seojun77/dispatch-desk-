@@ -1,0 +1,1335 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#10201d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="배정관리" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='180'%20height='180'%3E%3Crect%20width='180'%20height='180'%20rx='40'%20fill='%2310201d'/%3E%3Crect%20x='34'%20y='34'%20width='112'%20height='112'%20rx='24'%20fill='%23f0b45b'/%3E%3Ctext%20x='90'%20y='122'%20font-family='Arial'%20font-size='84'%20font-weight='bold'%20text-anchor='middle'%20fill='%2318221e'%3ED%3C/text%3E%3C/svg%3E" />
+  <title>합법 인력 배정 관리</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --text: #1d2430;
+      --muted: #657083;
+      --line: #dce1e8;
+      --brand: #166b5f;
+      --brand-strong: #0f544a;
+      --accent: #c65333;
+      --ok: #247a46;
+      --warn: #a86a00;
+      --bad: #b33b3b;
+      --shadow: 0 10px 30px rgba(24, 34, 50, .08);
+      --radius: 8px;
+      font-family: Inter, Pretendard, "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      letter-spacing: 0;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 248px 1fr;
+    }
+
+    aside {
+      background: #10201d;
+      color: #f5fbf9;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+    }
+
+    .mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #f0b45b;
+      color: #18221e;
+      font-weight: 800;
+    }
+
+    .brand strong { display: block; font-size: 16px; }
+    .brand span { color: #b7c7c2; font-size: 12px; }
+
+    nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #d9e6e2;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      padding: 0 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover {
+      background: rgba(255,255,255,.11);
+      color: #fff;
+    }
+
+    .nav-icon {
+      width: 18px;
+      text-align: center;
+      flex: 0 0 auto;
+    }
+
+    .sidebar-note {
+      margin-top: auto;
+      border-top: 1px solid rgba(255,255,255,.16);
+      padding-top: 16px;
+      color: #b7c7c2;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    main {
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .sub {
+      color: var(--muted);
+      margin-top: 4px;
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      min-height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      padding: 0 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn.primary {
+      border-color: var(--brand);
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .btn.primary:hover { background: var(--brand-strong); }
+    .btn:hover { border-color: #b8c2ce; }
+
+    .btn.sm { min-height: 30px; padding: 0 9px; font-size: 12px; gap: 5px; }
+    .btn.danger { border-color: #e7b4b4; color: var(--bad); }
+    .btn.danger:hover { background: #fbe7e7; border-color: #d98e8e; }
+    .btn.ghost { background: transparent; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      min-height: 92px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 25px;
+      line-height: 1.1;
+    }
+
+    .view[hidden] { display: none; }
+
+    .stack { display: grid; gap: 14px; align-items: start; }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .section-head {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      min-height: 38px;
+      padding: 8px 10px;
+      width: 100%;
+    }
+
+    textarea {
+      min-height: 74px;
+      resize: vertical;
+    }
+
+    select[multiple] {
+      min-height: 110px;
+    }
+
+    .form {
+      padding: 14px;
+      display: grid;
+      gap: 11px;
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .form-actions .btn { flex: 1 1 auto; }
+
+    .table-wrap {
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 940px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+      font-size: 13px;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 650;
+      background: #fbfcfd;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .empty {
+      padding: 26px 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    button.pill { border: 0; cursor: pointer; }
+
+    .status-wait { background: #fff4d8; color: var(--warn); }
+    .status-working { background: #e6efff; color: #2f5f9f; }
+    .status-done { background: #e8f4e9; color: var(--ok); }
+    .status-offwork { background: #eef0f3; color: #4c5663; }
+    .status-cancel { background: #fbe7e7; color: var(--bad); }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .worker-list {
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .worker {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px;
+      display: grid;
+      gap: 7px;
+      background: #fff;
+    }
+
+    .worker-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .worker small {
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .worker-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      background: #fbfcfd;
+    }
+
+    .stat-box span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .stat-box strong {
+      font-size: 14px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .tabs {
+      display: none;
+      position: sticky;
+      bottom: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--line);
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 5;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .tab {
+      border: 0;
+      background: #fff;
+      min-height: 58px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .tab.active { color: var(--brand); font-weight: 800; }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      aside { display: none; }
+      main { padding: 16px 14px calc(80px + env(safe-area-inset-bottom)); }
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .actions { width: 100%; justify-content: stretch; }
+      .actions .btn { flex: 1 1 auto; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tabs { display: grid; }
+    }
+
+    @media (max-width: 560px) {
+      main { padding-inline: 10px; }
+      input, select, textarea { font-size: 16px; }
+      .tab { font-size: 11px; min-height: 54px; }
+      h1 { font-size: 21px; }
+      .grid { gap: 8px; }
+      .metric { min-height: 82px; padding: 12px; }
+      .metric strong { font-size: 22px; }
+      .section-head {
+        align-items: stretch;
+        flex-direction: column;
+      }
+      .filters { display: grid; grid-template-columns: 1fr 1fr; }
+      .two { grid-template-columns: 1fr; }
+      .btn { padding-inline: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="mark">D</div>
+        <div>
+          <strong>Dispatch Desk</strong>
+          <span>합법 인력 배정 관리</span>
+        </div>
+      </div>
+      <nav aria-label="주요 메뉴">
+        <button class="nav-btn active" data-nav="dashboard"><span class="nav-icon">▦</span>현황판</button>
+        <button class="nav-btn" data-nav="intake"><span class="nav-icon">＋</span>요청 접수</button>
+        <button class="nav-btn" data-nav="workers"><span class="nav-icon">◎</span>인력 관리</button>
+        <button class="nav-btn" data-nav="settlement"><span class="nav-icon">₩</span>정산</button>
+        <button class="nav-btn" data-nav="settings"><span class="nav-icon">⚙</span>설정</button>
+      </nav>
+      <div class="sidebar-note">
+        성매매 알선, 불법 유흥업소 송출 등 위법 목적이 아닌 합법적인 용역, 배달, 현장지원, 예약 업무 배정용 화면입니다.
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h1 id="viewTitle">오늘의 배정 현황</h1>
+          <div class="sub" id="businessDayLabel">17:00~익일 08:00 정산 기준</div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="exportBtn">⇩ 엑셀용 CSV</button>
+          <button class="btn primary" id="quickAddBtn">＋ 요청 추가</button>
+        </div>
+      </div>
+
+      <!-- 현황판 -->
+      <div class="view" data-view="dashboard">
+        <div class="grid" aria-label="요약 지표">
+          <div class="metric"><span>신규 대기</span><strong id="mWait">0</strong></div>
+          <div class="metric"><span>일중</span><strong id="mActive">0</strong></div>
+          <div class="metric"><span>완료</span><strong id="mDone">0</strong></div>
+          <div class="metric"><span>미정산</span><strong id="mUnpaid">0원</strong></div>
+        </div>
+
+        <section>
+          <div class="section-head">
+            <h2>요청 목록</h2>
+            <div class="filters">
+              <select id="dateFilter" aria-label="날짜 필터"></select>
+              <select id="statusFilter" aria-label="상태 필터">
+                <option value="all">전체</option>
+                <option value="working">일중</option>
+                <option value="wait">대기</option>
+                <option value="done">완료</option>
+                <option value="offwork">퇴근</option>
+              </select>
+              <input id="search" type="search" placeholder="업체명, 직원 검색" />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>날짜</th>
+                  <th>시간</th>
+                  <th>업체</th>
+                  <th>직원</th>
+                  <th>상태</th>
+                  <th>금액</th>
+                  <th>남은 시간</th>
+                  <th>정산</th>
+                  <th>변경</th>
+                  <th>관리</th>
+                </tr>
+              </thead>
+              <tbody id="jobs"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- 요청 접수 -->
+      <div class="view" data-view="intake" hidden>
+        <section>
+          <div class="section-head">
+            <h2 id="formTitle">요청 접수</h2>
+          </div>
+          <form class="form" id="jobForm">
+            <div class="two">
+              <div class="field">
+                <label for="client">업체</label>
+                <input id="client" required placeholder="예: 한빛물류" />
+              </div>
+              <div class="field">
+                <label for="time">시간</label>
+                <input id="time" type="time" required />
+              </div>
+            </div>
+            <div class="field">
+              <label for="date">날짜 (영업일 시작일 · 17:00 기준)</label>
+              <input id="date" type="date" required />
+            </div>
+            <div class="field">
+              <label for="worker">직원</label>
+              <select id="worker" multiple></select>
+            </div>
+            <div class="two">
+              <div class="field">
+                <label for="price">금액</label>
+                <select id="price">
+                  <option value="45000">45,000원 (시간당)</option>
+                  <option value="25000">25,000원 (고정)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="settlement">정산</label>
+                <select id="settlement">
+                  <option value="unpaid">미정산</option>
+                  <option value="paid">정산</option>
+                </select>
+              </div>
+            </div>
+            <div class="two">
+              <div class="field">
+                <label for="status">상태</label>
+                <select id="status">
+                  <option value="working">일중</option>
+                  <option value="wait">대기</option>
+                  <option value="done">완료</option>
+                  <option value="offwork">퇴근</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="memo">메모</label>
+              <textarea id="memo" placeholder="업무 내용, 준비물, 특이사항"></textarea>
+            </div>
+            <div class="form-actions">
+              <button class="btn primary" type="submit" id="submitBtn">＋ 저장</button>
+              <button class="btn ghost" type="button" id="cancelEdit" hidden>수정 취소</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- 인력 관리 -->
+      <div class="view" data-view="workers" hidden>
+        <div class="stack">
+          <section>
+            <div class="section-head">
+              <h2>인력 추가</h2>
+            </div>
+            <form class="form" id="addWorkerForm">
+              <div class="two">
+                <div class="field">
+                  <label for="newWorker">이름</label>
+                  <input id="newWorker" placeholder="예: 정하늘" />
+                </div>
+                <div class="field" style="align-self:end;">
+                  <button class="btn primary" type="submit">＋ 인력 추가</button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <section>
+            <div class="section-head">
+              <h2>가용 인력</h2>
+              <span class="hint" id="workerCount"></span>
+            </div>
+            <div class="worker-list" id="workerManage"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- 정산 -->
+      <div class="view" data-view="settlement" hidden>
+        <div class="stack">
+          <section>
+            <div class="section-head">
+              <h2>일자별 정산</h2>
+            </div>
+            <div class="table-wrap">
+              <table style="min-width:760px;">
+                <thead>
+                  <tr>
+                    <th>날짜</th>
+                    <th>건수</th>
+                    <th>총 매출</th>
+                    <th>사무실</th>
+                    <th>직원 실수령</th>
+                    <th>정산 완료</th>
+                    <th>미정산</th>
+                  </tr>
+                </thead>
+                <tbody id="settlementDateRows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section>
+            <div class="section-head">
+              <h2>직원별 정산</h2>
+              <select id="settlementWorkerDate" aria-label="정산 날짜"></select>
+            </div>
+            <div class="table-wrap">
+              <table style="min-width:480px;">
+                <thead>
+                  <tr>
+                    <th>직원</th>
+                    <th>정산 시간</th>
+                    <th>실수령액</th>
+                  </tr>
+                </thead>
+                <tbody id="settlementRows"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- 설정 -->
+      <div class="view" data-view="settings" hidden>
+        <section>
+          <div class="section-head">
+            <h2>데이터 관리</h2>
+          </div>
+          <div class="form">
+            <div class="field">
+              <label>영업 시간 기준</label>
+              <div class="hint">17:00 ~ 익일 08:00 을 하루(영업일)로 보고 정산·집계합니다. 입력한 데이터는 이 브라우저에 자동 저장됩니다.</div>
+            </div>
+            <div class="two">
+              <button class="btn" id="backupBtn">⬇ 백업 (JSON 저장)</button>
+              <button class="btn" id="restoreBtn">⬆ 복원 (JSON 불러오기)</button>
+            </div>
+            <input type="file" id="restoreInput" accept="application/json,.json" hidden />
+            <div class="field">
+              <label>위험 구역</label>
+              <button class="btn danger" id="resetBtn">전체 데이터 초기화</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="tabs" aria-label="모바일 메뉴">
+    <button class="tab active" data-tab="dashboard">현황</button>
+    <button class="tab" data-tab="intake">접수</button>
+    <button class="tab" data-tab="workers">인력</button>
+    <button class="tab" data-tab="settlement">정산</button>
+    <button class="tab" data-tab="settings">설정</button>
+  </div>
+
+  <script>
+    const STORE_KEY = "dispatch-desk-v1";
+
+    const statusText = { working: "일중", wait: "대기", done: "완료", offwork: "퇴근" };
+    const statusClass = { working: "status-working", wait: "status-wait", done: "status-done", offwork: "status-offwork" };
+    const settlementText = { paid: "정산", unpaid: "미정산" };
+    const settlementClass = { paid: "status-done", unpaid: "status-wait" };
+    const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+
+    const viewTitles = {
+      dashboard: "오늘의 배정 현황",
+      intake: "요청 접수",
+      workers: "인력 관리",
+      settlement: "정산",
+      settings: "설정"
+    };
+
+    const defaultWorkers = [
+      { name: "김민준", available: true },
+      { name: "이지아", available: true },
+      { name: "박도윤", available: false },
+      { name: "최서연", available: true }
+    ];
+
+    const defaultJobs = [
+      { id: 1, time: "09:20", client: "한빛물류", workers: ["김민준", "이지아"], status: "working", price: 45000, settlement: "unpaid", memo: "오전 현장지원" },
+      { id: 2, time: "10:10", client: "라온케어", workers: ["이지아"], status: "working", price: 45000, settlement: "unpaid", memo: "접수 확인 완료" },
+      { id: 3, time: "11:30", client: "바른설비", workers: [], status: "wait", price: 25000, settlement: "unpaid", memo: "2명 필요" },
+      { id: 4, time: "13:00", client: "온누리행사", workers: ["최서연", "박도윤"], status: "offwork", price: 45000, settlement: "paid", memo: "정산 완료" }
+    ];
+
+    let workers = defaultWorkers.map((w) => ({ ...w }));
+    let jobs = defaultJobs.map((j) => ({ ...j }));
+    let editingId = null;
+
+    /* ---------- 날짜 유틸 ---------- */
+    function ymd(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    // 현재 영업일(17:00 시작일). 17시 이전이면 전날 영업일에 속함.
+    function currentBusinessDate() {
+      const now = new Date();
+      const d = new Date(now);
+      if (now.getHours() < 17) d.setDate(d.getDate() - 1);
+      return ymd(d);
+    }
+
+    function formatDateLabel(dateStr) {
+      const d = new Date(dateStr + "T00:00:00");
+      return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} (${weekdays[d.getDay()]})`;
+    }
+
+    function formatWindow(dateStr) {
+      const f = (d) => `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
+      const start = new Date(dateStr + "T17:00:00");
+      return `${f(start)} 17:00~${f(businessEndDate(dateStr))} 08:00`;
+    }
+
+    // 요청의 실제 시작 시각 (영업일 + 시간). 17시 이전 시간은 익일 새벽으로 해석.
+    function jobStartDate(job) {
+      const [h, m] = (job.time || "00:00").split(":").map(Number);
+      const d = new Date(job.date + "T00:00:00");
+      if (h < 17) d.setDate(d.getDate() + 1);
+      d.setHours(h, m, 0, 0);
+      return d;
+    }
+
+    function businessEndDate(dateStr) {
+      const d = new Date(dateStr + "T00:00:00");
+      d.setDate(d.getDate() + 1);
+      d.setHours(8, 0, 0, 0);
+      return d;
+    }
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.workers)) workers = data.workers;
+        if (Array.isArray(data.jobs)) jobs = data.jobs;
+      } catch (e) {
+        console.warn("저장된 데이터를 읽지 못했습니다.", e);
+      }
+    }
+
+    // 날짜 없는 옛 데이터는 현재 영업일로 보정
+    function normalize() {
+      const cur = currentBusinessDate();
+      jobs.forEach((j) => { if (!j.date) j.date = cur; });
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({ workers, jobs }));
+      } catch (e) {
+        console.warn("저장 실패", e);
+      }
+    }
+
+    const money = new Intl.NumberFormat("ko-KR");
+    const jobsEl = document.querySelector("#jobs");
+    const workerSelect = document.querySelector("#worker");
+    const workerManageEl = document.querySelector("#workerManage");
+    const form = document.querySelector("#jobForm");
+    const statusFilter = document.querySelector("#statusFilter");
+    const dateFilter = document.querySelector("#dateFilter");
+    const search = document.querySelector("#search");
+    const settlementWorkerDate = document.querySelector("#settlementWorkerDate");
+    const views = document.querySelectorAll(".view");
+
+    /* ---------- 화면 전환 ---------- */
+    function setView(view) {
+      views.forEach((v) => { v.hidden = v.dataset.view !== view; });
+      document.querySelectorAll("[data-nav]").forEach((b) => b.classList.toggle("active", b.dataset.nav === view));
+      document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === view));
+      document.querySelector("#viewTitle").textContent = viewTitles[view] || "";
+      if (view === "workers") renderWorkerManage();
+      if (view === "settlement") renderSettlement();
+      window.scrollTo(0, 0);
+    }
+
+    document.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.nav)));
+    document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.tab)));
+
+    /* ---------- 인력 ---------- */
+    function renderWorkerOptions() {
+      const selected = new Set([...workerSelect.selectedOptions].map((o) => o.value));
+      workerSelect.innerHTML = workers
+        .map((w) => `<option value="${w.name}" ${selected.has(w.name) ? "selected" : ""}>${w.name}${w.available ? "" : " (불가)"}</option>`)
+        .join("");
+    }
+
+    function renderWorkerManage() {
+      const stats = getWorkerStats(currentBusinessDate());
+      document.querySelector("#workerCount").textContent = `총 ${workers.length}명 · 가능 ${workers.filter((w) => w.available).length}명`;
+      if (!workers.length) {
+        workerManageEl.innerHTML = `<div class="empty">등록된 인력이 없습니다. 위에서 추가하세요.</div>`;
+        return;
+      }
+      workerManageEl.innerHTML = workers.map((w, i) => `
+        <article class="worker">
+          <div class="worker-row">
+            <strong>${w.name}</strong>
+            <div class="row-actions">
+              <button class="btn sm toggleAvail" data-i="${i}">${w.available ? "가능 ✓" : "불가"}</button>
+              <button class="btn sm danger delWorker" data-i="${i}">삭제</button>
+            </div>
+          </div>
+          <div class="worker-stats">
+            <div class="stat-box">
+              <span>오늘 실수령</span>
+              <strong>${money.format(stats[w.name] ? stats[w.name].income : 0)}원</strong>
+            </div>
+            <div class="stat-box">
+              <span>오늘 정산 시간</span>
+              <strong>${durationLabel(stats[w.name] ? stats[w.name].mins : 0)}</strong>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    document.querySelector("#addWorkerForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.querySelector("#newWorker");
+      const name = input.value.trim();
+      if (!name) return;
+      if (workers.some((w) => w.name === name)) { alert("이미 등록된 이름입니다."); return; }
+      workers.push({ name, available: true });
+      input.value = "";
+      save();
+      renderWorkerOptions();
+      renderWorkerManage();
+    });
+
+    workerManageEl.addEventListener("click", (e) => {
+      const toggle = e.target.closest(".toggleAvail");
+      const del = e.target.closest(".delWorker");
+      if (toggle) {
+        const w = workers[Number(toggle.dataset.i)];
+        if (w) w.available = !w.available;
+        save();
+        renderWorkerOptions();
+        renderWorkerManage();
+      } else if (del) {
+        const w = workers[Number(del.dataset.i)];
+        if (!w) return;
+        if (!confirm(`'${w.name}' 인력을 삭제할까요? (기존 요청 기록은 유지됩니다)`)) return;
+        workers.splice(Number(del.dataset.i), 1);
+        save();
+        renderWorkerOptions();
+        renderWorkerManage();
+        renderJobs();
+      }
+    });
+
+    /* ---------- 날짜 필터 ---------- */
+    function uniqueDates() {
+      return [...new Set(jobs.map((j) => j.date))].sort().reverse();
+    }
+
+    function renderDateFilter() {
+      const dates = uniqueDates();
+      const cur = currentBusinessDate();
+      if (!dates.includes(cur)) dates.unshift(cur);
+      const prev = dateFilter.value;
+      dateFilter.innerHTML = `<option value="all">전체 날짜</option>` +
+        dates.map((d) => `<option value="${d}">${formatDateLabel(d)}${d === cur ? " · 오늘" : ""}</option>`).join("");
+      if (prev && [...dateFilter.options].some((o) => o.value === prev)) {
+        dateFilter.value = prev;
+      } else {
+        dateFilter.value = cur;
+      }
+    }
+
+    /* ---------- 요청 목록 ---------- */
+    function renderJobs() {
+      const query = search.value.trim().toLowerCase();
+      const status = statusFilter.value;
+      const dateSel = dateFilter.value || "all";
+      const filtered = jobs.filter((job) => {
+        const dateMatch = dateSel === "all" || job.date === dateSel;
+        const statusMatch = status === "all" || job.status === status;
+        const queryMatch = !query || `${job.client} ${formatWorkers(job.workers)}`.toLowerCase().includes(query);
+        return dateMatch && statusMatch && queryMatch;
+      });
+
+      jobsEl.innerHTML = filtered.length ? filtered.map((job) => `
+        <tr>
+          <td>${formatDateLabel(job.date)}</td>
+          <td>${job.time}</td>
+          <td><strong>${job.client}</strong><br><span class="sub">${job.memo || ""}</span></td>
+          <td>${formatWorkers(job.workers)}</td>
+          <td><span class="pill ${statusClass[job.status]}">${statusText[job.status]}</span></td>
+          <td>${formatCharge(job)}</td>
+          <td>${formatRemaining(job)}</td>
+          <td><button type="button" class="pill ${settlementClass[job.settlement]} togglePay" data-id="${job.id}">${settlementText[job.settlement]}</button></td>
+          <td>
+            <select data-id="${job.id}" class="statusChange" aria-label="상태 변경">
+              ${Object.entries(statusText).map(([key, label]) => `<option value="${key}" ${key === job.status ? "selected" : ""}>${label}</option>`).join("")}
+            </select>
+          </td>
+          <td>
+            <div class="row-actions">
+              <button class="btn sm edit" data-id="${job.id}">수정</button>
+              <button class="btn sm danger del" data-id="${job.id}">삭제</button>
+            </div>
+          </td>
+        </tr>
+      `).join("") : `<tr><td colspan="10" class="empty">표시할 요청이 없습니다.</td></tr>`;
+
+      // 지표: 선택한 날짜 기준
+      const dateJobs = dateSel === "all" ? jobs : jobs.filter((j) => j.date === dateSel);
+      document.querySelector("#businessDayLabel").textContent = dateSel === "all"
+        ? "전체 날짜 합계"
+        : `${formatWindow(dateSel)} 정산 기준`;
+      document.querySelector("#mWait").textContent = dateJobs.filter((j) => j.status === "wait").length;
+      document.querySelector("#mActive").textContent = dateJobs.filter((j) => j.status === "working").length;
+      document.querySelector("#mDone").textContent = dateJobs.filter((j) => j.status === "done").length;
+      const unpaid = dateJobs.filter((j) => j.settlement === "unpaid").reduce((sum, j) => sum + calculateCharge(j), 0);
+      document.querySelector("#mUnpaid").textContent = `${money.format(unpaid)}원`;
+    }
+
+    function refreshJobsArea() {
+      renderDateFilter();
+      renderJobs();
+    }
+
+    jobsEl.addEventListener("change", (event) => {
+      if (!event.target.classList.contains("statusChange")) return;
+      const job = jobs.find((item) => item.id === Number(event.target.dataset.id));
+      if (job) applyStatusFreeze(job, event.target.value);
+      save();
+      renderJobs();
+    });
+
+    jobsEl.addEventListener("click", (event) => {
+      const edit = event.target.closest(".edit");
+      const del = event.target.closest(".del");
+      const pay = event.target.closest(".togglePay");
+      if (edit) {
+        startEdit(Number(edit.dataset.id));
+      } else if (del) {
+        deleteJob(Number(del.dataset.id));
+      } else if (pay) {
+        const job = jobs.find((j) => j.id === Number(pay.dataset.id));
+        if (job) job.settlement = job.settlement === "paid" ? "unpaid" : "paid";
+        save();
+        renderJobs();
+      }
+    });
+
+    function startEdit(id) {
+      const job = jobs.find((j) => j.id === id);
+      if (!job) return;
+      editingId = id;
+      renderWorkerOptions();
+      form.client.value = job.client;
+      form.time.value = job.time;
+      form.date.value = job.date;
+      [...form.worker.options].forEach((o) => { o.selected = (job.workers || []).includes(o.value); });
+      form.price.value = job.price;
+      form.settlement.value = job.settlement;
+      form.status.value = job.status;
+      form.memo.value = job.memo || "";
+      document.querySelector("#formTitle").textContent = "요청 수정";
+      document.querySelector("#submitBtn").textContent = "수정 저장";
+      document.querySelector("#cancelEdit").hidden = false;
+      setView("intake");
+      form.client.focus();
+    }
+
+    function deleteJob(id) {
+      const job = jobs.find((j) => j.id === id);
+      if (!job) return;
+      if (!confirm(`'${job.client}' 요청을 삭제할까요?`)) return;
+      jobs = jobs.filter((j) => j.id !== id);
+      if (editingId === id) resetForm();
+      save();
+      refreshJobsArea();
+    }
+
+    function resetForm() {
+      editingId = null;
+      form.reset();
+      form.price.value = 45000;
+      form.date.value = currentBusinessDate();
+      document.querySelector("#formTitle").textContent = "요청 접수";
+      document.querySelector("#submitBtn").textContent = "＋ 저장";
+      document.querySelector("#cancelEdit").hidden = true;
+    }
+
+    document.querySelector("#cancelEdit").addEventListener("click", () => {
+      resetForm();
+      setView("dashboard");
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = {
+        date: form.date.value || currentBusinessDate(),
+        time: form.time.value,
+        client: form.client.value.trim(),
+        workers: [...form.worker.selectedOptions].map((option) => option.value),
+        status: form.status.value,
+        price: Number(form.price.value || 0),
+        settlement: form.settlement.value,
+        memo: form.memo.value.trim()
+      };
+      if (editingId) {
+        const job = jobs.find((j) => j.id === editingId);
+        if (job) {
+          Object.assign(job, data);
+          applyStatusFreeze(job, job.status);
+        }
+      } else {
+        const job = { id: Date.now(), ...data };
+        applyStatusFreeze(job, job.status);
+        jobs = [job, ...jobs];
+      }
+      resetForm();
+      save();
+      refreshJobsArea();
+      setView("dashboard");
+    });
+
+    /* ---------- 계산 ---------- */
+    function formatWorkers(workerNames) {
+      return workerNames && workerNames.length ? workerNames.join(", ") : "미배정";
+    }
+
+    // 투입 인원수 (미배정이면 1명 기준으로 추산)
+    function headCount(job) {
+      return Math.max(1, (job.workers || []).length);
+    }
+
+    // 시작 시각부터 현재까지 경과(분). 과거 영업일은 마감(08:00)까지로 캡.
+    function elapsedMin(job) {
+      const start = jobStartDate(job);
+      const ref = Math.min(Date.now(), businessEndDate(job.date).getTime());
+      return Math.max(0, Math.floor((ref - start) / 60000));
+    }
+
+    // 실제 근무 분: 완료/퇴근이면 고정값(job.mins), 일중이면 실시간, 대기면 0
+    function workedMin(job) {
+      if (typeof job.mins === "number") return job.mins;
+      if (job.status === "wait") return 0;
+      return elapsedMin(job);
+    }
+
+    // 상태 변경 시 근무 분 고정/해제 (완료 누르면 그 시점 경과시간으로 고정)
+    function applyStatusFreeze(job, status) {
+      job.status = status;
+      if (status === "done" || status === "offwork") {
+        if (typeof job.mins !== "number") job.mins = elapsedMin(job);
+      } else {
+        delete job.mins;
+      }
+    }
+
+    // 1인당 정산 분해 {charge, office, worker, billedMin}
+    //  - 45,000원: 1시간(60분) 단위, 시간당 45,000원 (사무실 10,000 / 직원 35,000)
+    //  - 25,000원: 첫 30분 25,000원, 초과분은 1시간(45,000원) 단위로 가산
+    function perPersonBreakdown(job) {
+      const base = Number(job.price || 0);
+      const mins = Math.max(1, workedMin(job)); // 최소 1블록 보장
+      if (base === 25000) {
+        let charge = 25000, office = 5000, worker = 20000, billedMin = 30;
+        const overtime = mins - 30;
+        if (overtime > 0) {
+          const oh = Math.ceil(overtime / 60);
+          charge += oh * 45000;
+          office += oh * 10000;
+          worker += oh * 35000;
+          billedMin += oh * 60;
+        }
+        return { charge, office, worker, billedMin };
+      }
+      // 45,000원(및 기타) - 1시간 단위
+      const u = Math.max(1, Math.ceil(mins / 60));
+      return { charge: u * 45000, office: u * 10000, worker: u * 35000, billedMin: u * 60 };
+    }
+
+    // 업체 청구 총액 = 인원수 × 1인당 청구
+    function calculateCharge(job) {
+      return headCount(job) * perPersonBreakdown(job).charge;
+    }
+
+    // 사무실 수수료 합계 = 인원수 × 1인당 수수료
+    function officeCut(job) {
+      return headCount(job) * perPersonBreakdown(job).office;
+    }
+
+    // 직원 실수령 합계(전체 인원)
+    function workerCut(job) {
+      return headCount(job) * perPersonBreakdown(job).worker;
+    }
+
+    // 직원 1명당 실수령
+    function perWorkerCut(job) {
+      return perPersonBreakdown(job).worker;
+    }
+
+    // 분 → "1시간 30분" 형태 라벨
+    function durationLabel(totalMin) {
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      if (h && m) return `${h}시간 ${m}분`;
+      if (h) return `${h}시간`;
+      return `${m}분`;
+    }
+
+    function formatCharge(job) {
+      const b = perPersonBreakdown(job);
+      return `${money.format(headCount(job) * b.charge)}원 (${headCount(job)}명·${durationLabel(b.billedMin)})`;
+    }
+
+    // 남은 시간: 일중이고 오늘 영업일인 건만 카운트다운, 그 외엔 "-"
+    //  - 25,000원: 첫 30분은 30분 경계까지, 30분 초과 후엔 1시간(60분) 경계까지
+    //  - 45,000원: 매 1시간(60분) 경계까지
+    function formatRemaining(job) {
+      if (job.status !== "working" || job.date !== currentBusinessDate()) return "-";
+      const e = elapsedMin(job);
+      if (Number(job.price || 0) === 25000 && e < 30) {
+        return `${30 - e}분`;
+      }
+      const overtime = Number(job.price || 0) === 25000 ? e - 30 : e;
+      const rest = overtime % 60;
+      return `${rest === 0 ? 60 : 60 - rest}분`;
+    }
+
+    function getWorkerStats(dateStr) {
+      const stats = Object.fromEntries(workers.map((w) => [w.name, { income: 0, mins: 0 }]));
+      const list = dateStr ? jobs.filter((j) => j.date === dateStr) : jobs;
+      list.forEach((job) => {
+        if (!job.workers || !job.workers.length || job.status === "wait") return;
+        const b = perPersonBreakdown(job);
+        job.workers.forEach((name) => {
+          if (!stats[name]) stats[name] = { income: 0, mins: 0 };
+          stats[name].income += b.worker;
+          stats[name].mins += b.billedMin;
+        });
+      });
+      return stats;
+    }
+
+    /* ---------- 정산 화면 (일자별) ---------- */
+    function renderSettlement() {
+      const dates = uniqueDates();
+
+      document.querySelector("#settlementDateRows").innerHTML = dates.length ? dates.map((d) => {
+        const list = jobs.filter((j) => j.date === d);
+        const total = list.reduce((s, j) => s + calculateCharge(j), 0);
+        const office = list.reduce((s, j) => s + officeCut(j), 0);
+        const worker = list.reduce((s, j) => s + workerCut(j), 0);
+        const paid = list.filter((j) => j.settlement === "paid").reduce((s, j) => s + calculateCharge(j), 0);
+        return `<tr>
+          <td><strong>${formatDateLabel(d)}</strong></td>
+          <td>${list.length}건</td>
+          <td>${money.format(total)}원</td>
+          <td>${money.format(office)}원</td>
+          <td>${money.format(worker)}원</td>
+          <td>${money.format(paid)}원</td>
+          <td>${money.format(total - paid)}원</td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="7" class="empty">정산할 요청이 없습니다.</td></tr>`;
+
+      // 직원별 (선택 날짜 기준)
+      const wkDates = dates.length ? dates : [currentBusinessDate()];
+      const prev = settlementWorkerDate.value;
+      settlementWorkerDate.innerHTML = wkDates.map((d) => `<option value="${d}">${formatDateLabel(d)}</option>`).join("");
+      settlementWorkerDate.value = wkDates.includes(prev) ? prev : wkDates[0];
+
+      const stats = getWorkerStats(settlementWorkerDate.value);
+      document.querySelector("#settlementRows").innerHTML = workers.length
+        ? workers.map((w) => `<tr><td><strong>${w.name}</strong></td><td>${durationLabel(stats[w.name].mins)}</td><td>${money.format(stats[w.name].income)}원</td></tr>`).join("")
+        : `<tr><td colspan="3" class="empty">인력이 없습니다.</td></tr>`;
+    }
+
+    settlementWorkerDate.addEventListener("change", renderSettlement);
+
+    /* ---------- 상단 버튼 ---------- */
+    statusFilter.addEventListener("change", renderJobs);
+    dateFilter.addEventListener("change", renderJobs);
+    search.addEventListener("input", renderJobs);
+
+    document.querySelector("#quickAddBtn").addEventListener("click", () => {
+      resetForm();
+      renderWorkerOptions();
+      setView("intake");
+      document.querySelector("#client").focus();
+    });
+
+    document.querySelector("#exportBtn").addEventListener("click", () => {
+      const header = ["날짜", "시간", "업체", "직원", "인원수", "근무시간", "남은시간", "상태", "총금액", "사무실", "직원실수령", "정산", "메모"];
+      const rows = jobs.map((j) => [j.date, j.time, j.client, formatWorkers(j.workers), headCount(j), durationLabel(perPersonBreakdown(j).billedMin), formatRemaining(j), statusText[j.status], calculateCharge(j), officeCut(j), workerCut(j), settlementText[j.settlement], j.memo]);
+      const csv = [header, ...rows].map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\n");
+      downloadBlob(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }), "dispatch-jobs.csv");
+    });
+
+    /* ---------- 설정: 백업/복원/초기화 ---------- */
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.querySelector("#backupBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ workers, jobs }, null, 2)], { type: "application/json" });
+      downloadBlob(blob, `dispatch-backup-${new Date().toISOString().slice(0, 10)}.json`);
+    });
+
+    const restoreInput = document.querySelector("#restoreInput");
+    document.querySelector("#restoreBtn").addEventListener("click", () => restoreInput.click());
+    restoreInput.addEventListener("change", () => {
+      const file = restoreInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.workers) || !Array.isArray(data.jobs)) throw new Error("형식 오류");
+          if (!confirm("현재 데이터를 백업 파일 내용으로 덮어씁니다. 계속할까요?")) return;
+          workers = data.workers;
+          jobs = data.jobs;
+          normalize();
+          save();
+          renderAll();
+          setView("dashboard");
+          alert("복원이 완료되었습니다.");
+        } catch (e) {
+          alert("복원 실패: 올바른 백업 파일이 아닙니다.");
+        } finally {
+          restoreInput.value = "";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.querySelector("#resetBtn").addEventListener("click", () => {
+      if (!confirm("모든 데이터를 삭제하고 기본 예시 데이터로 되돌립니다. 계속할까요?")) return;
+      localStorage.removeItem(STORE_KEY);
+      workers = defaultWorkers.map((w) => ({ ...w }));
+      jobs = defaultJobs.map((j) => ({ ...j }));
+      normalize();
+      save();
+      renderAll();
+      setView("dashboard");
+    });
+
+    /* ---------- 초기화 ---------- */
+    function renderAll() {
+      renderWorkerOptions();
+      renderDateFilter();
+      renderJobs();
+      renderWorkerManage();
+      renderSettlement();
+    }
+
+    load();
+    normalize();
+    resetForm();
+    renderAll();
+    setInterval(() => {
+      renderJobs();
+      if (!document.querySelector('[data-view="settlement"]').hidden) renderSettlement();
+      if (!document.querySelector('[data-view="workers"]').hidden) renderWorkerManage();
+    }, 60000);
+  </script>
+</body>
+</html>
